@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productivity Dashboard - No Confirmation</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">
+        <span class="theme-icon">🌙</span>
+    </button>
+
+    <main class="dashboard">
+        <!-- Greeting Display Component -->
+        <section class="greeting-display">
+            <div class="time" id="time-display">12:00 PM</div>
+            <div class="date" id="date-display">Monday, January 1</div>
+            <div class="greeting" id="greeting-message">Good Morning</div>
+        </section>
+
+        <!-- Pomodoro Timer Component -->
+        <section class="pomodoro-timer">
+            <h2>Pomodoro Timer</h2>
+            <div class="timer-settings">
+                <label for="timer-duration-input">Duration (minutes):</label>
+                <input 
+                    type="number" 
+                    id="timer-duration-input" 
+                    min="1" 
+                    max="120" 
+                    value="25"
+                    aria-label="Timer duration in minutes">
+                <button class="btn-set-duration" id="btn-set-duration">Set</button>
+            </div>
+            <div class="timer-display" id="timer-display">25:00</div>
+            <div class="timer-controls">
+                <button class="btn-start" id="btn-timer-start">Start</button>
+                <button class="btn-stop" id="btn-timer-stop">Stop</button>
+                <button class="btn-reset" id="btn-timer-reset">Reset</button>
+            </div>
+            <div class="timer-complete" id="timer-complete" hidden>Time's up!</div>
+        </section>
+
+        <!-- Task List Component -->
+        <section class="task-list">
+            <h2>Task List</h2>
+            <div class="task-input">
+                <input 
+                    type="text" 
+                    id="task-input-field" 
+                    placeholder="Add a new task..." 
+                    maxlength="500"
+                    aria-label="New task input">
+                <button class="btn-add" id="btn-add-task">Add</button>
+            </div>
+            <div class="task-actions">
+                <button class="btn-sort" id="btn-sort-tasks" aria-label="Sort tasks alphabetically">
+                    Sort A-Z
+                </button>
+                <button class="btn-clear-all" id="btn-clear-all-tasks" aria-label="Clear all tasks">
+                    Clear All
+                </button>
+            </div>
+            <ul class="tasks" id="task-list-container" role="list">
+                <!-- Task items will be dynamically inserted here -->
+            </ul>
+        </section>
+
+        <!-- Quick Links Component -->
+        <section class="quick-links">
+            <h2>Quick Links</h2>
+            <div class="link-input">
+                <input 
+                    type="url" 
+                    id="link-input-field" 
+                    placeholder="Add a website URL..." 
+                    aria-label="New link URL input">
+                <button class="btn-add" id="btn-add-link">Add</button>
+            </div>
+            <ul class="links" id="link-list-container" role="list">
+                <!-- Link items will be dynamically inserted here -->
+            </ul>
+        </section>
+    </main>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Override the handleTaskInteraction to remove confirmation
+        const originalHandleTaskInteraction = TaskList.handleTaskInteraction;
+        TaskList.handleTaskInteraction = function(event) {
+            const target = event.target;
+            const taskItem = target.closest('.task-item');
+            
+            if (!taskItem) return;
+            
+            const taskId = taskItem.dataset.id;
+            
+            // Handle checkbox toggle
+            if (target.classList.contains('task-checkbox')) {
+                this.toggleTask(taskId);
+            }
+            // Handle edit button
+            else if (target.classList.contains('btn-edit')) {
+                const task = this.state.tasks.find(t => t.id === taskId);
+                if (task) {
+                    const newText = prompt('Edit task:', task.text);
+                    if (newText !== null && newText.trim() !== '') {
+                        try {
+                            this.editTask(taskId, newText);
+                        } catch (error) {
+                            alert(error.message);
+                        }
+                    }
+                }
+            }
+            // Handle delete button - NO CONFIRMATION
+            else if (target.classList.contains('btn-delete')) {
+                this.deleteTask(taskId);
+            }
+        };
+    </script>
+</body>
+</html>
